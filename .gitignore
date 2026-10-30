@@ -17,12 +17,15 @@ auto-save-list/
 emacs-backup/
 multisession/
 transient/
+hackernews/
 history
 recentf
 places
 tramp
 projects
 network-security.data
+.org-id-locations
+bookmarks
 
 # OS-specific files
 *~

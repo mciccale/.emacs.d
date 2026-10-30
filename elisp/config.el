@@ -173,6 +173,7 @@
 (require 'completions-config)
 (require 'org-config)
 (require 'languages-config)
+(require 'llm-config)
 (require 'evil-config)
 (require 'misc-packages-config)
 (require 'ui-config)

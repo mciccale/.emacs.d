@@ -1,8 +1,8 @@
 ;;; `languages-config.el' --- (Programming) languages configuration  -*- lexical-binding: t; -*-
 
 ;; Ciao
-(if (file-exists-p "~/clip/Systems/ciao-devel/bndls/ciao_emacs/elisp/ciao-site-file.el")
-  (load-file "~/clip/Systems/ciao-devel/bndls/ciao_emacs/elisp/ciao-site-file.el"))
+(load-library "ciao-switch-version")
+(add-hook 'after-init-hook #'ciao-switch-version-restore 90)
 (add-hook 'ciao-mode-hook #'display-line-numbers-mode)
 
 ;; CC mode
@@ -58,6 +58,9 @@
   :config
   ;; (treesit-auto-add-to-auto-mode-alist 'all)
   (global-treesit-auto-mode t))
+
+(use-package proof-general
+  :ensure t)
 
 ;; LSP
 (use-package lsp-mode
@@ -141,7 +144,7 @@
   :straight t
   :ensure t
   :mode ("README\\.md\\'" . gfm-mode)
-  :init (setq markdown-command "multimarkdown"))
+  :init (setq markdown-command "pandoc"))
 
 ;; PDF-tools
 (use-package pdf-tools

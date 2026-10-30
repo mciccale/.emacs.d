@@ -28,6 +28,11 @@
   :straight t
   :defer t)
 
+;; Allow for collors in the `*compilation*' buffer
+(with-eval-after-load 'compile
+  (require 'ansi-color)
+  (add-hook 'compilation-filter-hook 'ansi-color-compilation-filter nil t))
+
 ;; Provide ourselves
 (provide 'misc-packages-config)
 
