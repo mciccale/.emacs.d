@@ -18,6 +18,7 @@ emacs-backup/
 multisession/
 transient/
 hackernews/
+agent/
 history
 recentf
 places
