@@ -60,7 +60,8 @@
   (global-treesit-auto-mode t))
 
 (use-package proof-general
-  :ensure t)
+  :ensure t
+  :straight t)
 
 ;; LSP
 (use-package lsp-mode

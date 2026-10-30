@@ -1,5 +1,6 @@
 ;;; `my-functions.el' --- My own functions  -*- lexical-binding: t; -*-
 
+;; * Pwd management
 (defun my/get-pwd (&rest keys)
   "Decrypt a password"
   (let ((result (apply #'auth-source-search keys)))
@@ -7,7 +8,8 @@
         (funcall (plist-get (car result) :secret))
       nil)))
 
-(defun bootstrap-shell-path ()
+;; * Shell bootstrapping
+(defun my/bootstrap-shell-path ()
   "Bootstrap my shell's PATH into Emacs"
   (let* ((shell-path-string (string-trim
                             (shell-command-to-string
@@ -16,13 +18,12 @@
     (setenv "PATH" (string-join path-list path-separator))
     (setq exec-path path-list)))
 
-;; Local vars
+;; * Slides
 (defvar presentation-mode-active nil
   "A variable to keep track wether presentation mode is active.")
 (defvar saved-background-color nil
   "Current background color.")
 
-;; Slides presentation
 (defun my/slides-presentation ()
   "Sets presentation mode for the current buffer, in case that it's a
 pdf-view-mode buffer"
@@ -31,7 +32,6 @@ pdf-view-mode buffer"
       (toggle-presentation-mode-setup)
     (message "Not in a single buffer with pdf-view-mode!")))
 
-;; Helper functions
 (defun only-one-buffer-in-frame-p ()
   "Return t if there is only one buffer displayed in the current frame, nil
 otherwise."

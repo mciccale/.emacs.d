@@ -8,7 +8,7 @@
 
 ;; Bootstrap shell's PATH
 (when (display-graphic-p)
-  (bootstrap-shell-path))
+  (my/bootstrap-shell-path))
 
 ;; Load the config file
 (require 'config)
