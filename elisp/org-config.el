@@ -1,8 +1,10 @@
 ;;; org-config.el --- Org-mode configuration  -*- lexical-binding: t; -*-
 
 (defconst my/phd "~/clip/Papers/MarcoCiccale_PhD/")
+(defconst my/agenda (concat my/phd "agenda.org"))
 (defconst my/research (concat my/phd "research/research.org"))
 (defconst my/reading  (concat my/phd "research/reading.org"))
+(defconst my/ciao (concat my/phd "ciao/ciao.org"))
 
 ;; Org-mode
 (use-package org
@@ -12,7 +14,7 @@
   (("C-c c" . org-capture)
    ("C-c a" . org-agenda))
   :config
-  (setq org-agenda-files `(,my/research))
+  (setq org-agenda-files `(,my/agenda ,my/research ,my/ciao))
   (setq org-return-follows-link t)
   (setq org-mime-export-options '(:with-toc nil))
   (setq org-capture-templates
