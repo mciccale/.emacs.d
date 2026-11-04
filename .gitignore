@@ -2,7 +2,6 @@
 Attic/
 
 # Package managers and build artifacts
-elpa/
 straight/
 .cache/
 eln-cache/
@@ -13,12 +12,18 @@ tree-sitter/
 elisp/mail-config.el
 
 # Emacs session files
+agent/
 auto-save-list/
 emacs-backup/
-multisession/
-transient/
+etc/
 hackernews/
-agent/
+multisession/
+org-persist/
+transient/
+url/
+places.eld
+projects.eld
+recentf.eld
 history
 recentf
 places
