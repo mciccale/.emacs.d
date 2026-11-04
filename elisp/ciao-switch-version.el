@@ -71,19 +71,50 @@
 (defun ciao-version--env-program (root)
   (expand-file-name "build/bin/ciao-env" root))
 
+(defvar ciao-version--clean-environment)
+
+(defun ciao-version--emacs-dir (root)
+  "The directory of the ciao_emacs bundle that the Ciao tree ROOT uses.
+It is where ROOT's ciao command finds it (`ciao info --src'), which
+may be a workspace shared by several trees; else (e.g., a tree older
+than that option) ROOT's bndls/ciao_emacs."
+  (or (let ((process-environment
+             (copy-sequence ciao-version--clean-environment)))
+        (with-temp-buffer
+          (when (eq 0 (condition-case nil
+                          (call-process (expand-file-name "build/bin/ciao" root)
+                                        nil '(t nil) nil
+                                        "info" "--src" "ciao_emacs")
+                        (error nil)))
+            (goto-char (point-min))
+            (let ((dir (buffer-substring (point) (line-end-position))))
+              (and (file-name-absolute-p dir)
+                   (file-directory-p dir)
+                   (file-name-as-directory dir))))))
+      (expand-file-name "bndls/ciao_emacs/" root)))
+
 (defun ciao-version--elisp-dir (root)
-  (expand-file-name "bndls/ciao_emacs/elisp/" root))
+  (expand-file-name "elisp/" (ciao-version--emacs-dir root)))
+
+(defun ciao-version--workspaces ()
+  "The Ciao workspaces: those in CIAOPATH, or ~/.ciao if there are none."
+  ;; nil: `parse-colon-path' of an empty entry
+  (or (delq nil (parse-colon-path (getenv "CIAOPATH")))
+      (list "~/.ciao")))
 
 (defun ciao-version--ciao-dir-p (dir)
   "Non-nil if DIR is put in a search path by Ciao.
 That is, the build/bin or build/doc of a Ciao source tree, or
-something in ~/.ciao."
+something in a workspace (see `ciao-version--workspaces')."
   ;; nil: `parse-colon-path' of an empty PATH entry
   (and dir
        (not (string-empty-p dir))
        (let ((dir (directory-file-name (expand-file-name dir))))
-         (or (string-prefix-p (expand-file-name "~/.ciao/")
-                              (file-name-as-directory dir))
+         (or (seq-some (lambda (wksp)
+                         (string-prefix-p (file-name-as-directory
+                                           (expand-file-name wksp))
+                                          (file-name-as-directory dir)))
+                       (ciao-version--workspaces))
              (and (member (file-name-nondirectory dir) '("bin" "doc"))
                   (let ((build (directory-file-name
                                 (file-name-directory dir))))
@@ -103,13 +134,6 @@ something in ~/.ciao."
 (defvar ciao-version-current (ciao-version--root-from-path)
   "Root of the Ciao tree in Emacs's environment, or nil if none.")
 
-(defun ciao-version--config-root (config)
-  "Return the :root-dir recorded in the ciao-config.el file CONFIG."
-  (with-temp-buffer
-    (insert-file-contents config)
-    (when (re-search-forward ":root-dir \"\\([^\"]*\\)\"" nil t)
-      (match-string 1))))
-
 (defun ciao-version--check-tree (root)
   "Signal an error unless ROOT is a built Ciao tree.
 Return the Ciao mode sources newer than their compiled files."
@@ -122,10 +146,6 @@ Return the Ciao mode sources newer than their compiled files."
     (dolist (file (list config (expand-file-name "ciao-site-file.el" elisp)))
       (unless (file-exists-p file)
         (user-error "The Ciao mode is not built (no %s)" file)))
-    (let ((configured (ciao-version--config-root config)))
-      (unless (and configured (file-equal-p configured root))
-        (user-error "%s is built for %s: reconfigure and rebuild it"
-                    root (or configured "an unknown directory"))))
     (seq-filter (lambda (el)
                   (let ((elc (concat el "c")))
                     (and (file-exists-p elc)
@@ -222,19 +242,22 @@ that the shell running it sets."
 
 ;; flycheck-ciao and company-ciao are in contrib/
 (defconst ciao-version--mode-dir-regexp
-  "/bndls/ciao_emacs/\\(?:elisp\\|contrib/\\(?:flycheck\\|company\\)-ciao\\)/"
-  "Matches the directories of the Ciao mode files in a Ciao tree.")
+  "/ciao_emacs/\\(?:elisp\\|contrib/\\(?:flycheck\\|company\\)-ciao\\)/"
+  "Matches the directories of the Ciao mode files in the ciao_emacs
+bundle, wherever it is (a Ciao tree or a workspace).")
 
 (defun ciao-version--mode-file-p (file)
   (and (stringp file) (string-match-p ciao-version--mode-dir-regexp file)))
 
-(defun ciao-version--loaded-mode-roots ()
-  "Return the Ciao trees that loaded Ciao mode files come from."
+(defun ciao-version--loaded-mode-dirs ()
+  "Return the ciao_emacs bundles that loaded Ciao mode files come from."
   (seq-uniq
    (seq-keep (lambda (entry)
-               (and (ciao-version--mode-file-p (car entry))
-                    (substring (car entry) 0
-                               (1+ (string-search "/bndls/ciao_emacs/" (car entry))))))
+               (let ((file (car entry)))
+                 (and (ciao-version--mode-file-p file)
+                      (substring file 0
+                                 (+ (string-match ciao-version--mode-dir-regexp file)
+                                    (length "/ciao_emacs/"))))))
              load-history)))
 
 (defun ciao-version--buffers-in-mode (modes)
@@ -315,7 +338,7 @@ Fundamental mode."
 
 (defun ciao-version--load-mode (root)
   "Load the Ciao mode of tree ROOT, as its installation would."
-  (let ((contrib (expand-file-name "bndls/ciao_emacs/contrib/" root)))
+  (let ((contrib (expand-file-name "contrib/" (ciao-version--emacs-dir root))))
     ;; Before loading the mode: init files may load these after `ciao'
     (dolist (dir '("flycheck-ciao" "company-ciao"))
       (let ((dir (expand-file-name dir contrib)))
@@ -465,13 +488,13 @@ Meant for init files: problems are reported as warnings."
 (defun ciao-which-version ()
   "Show the Ciao tree Emacs uses, and where the Ciao mode comes from."
   (interactive)
-  (let ((roots (ciao-version--loaded-mode-roots)))
+  (let ((dirs (ciao-version--loaded-mode-dirs)))
     (message "Ciao environment: %s; Ciao mode from: %s"
              (if ciao-version-current
                  (abbreviate-file-name ciao-version-current)
                "none")
-             (if roots
-                 (string-join (mapcar #'abbreviate-file-name roots) ", ")
+             (if dirs
+                 (string-join (mapcar #'abbreviate-file-name dirs) ", ")
                "not loaded"))))
 
 (defun ciao-version--mode-line-string ()
