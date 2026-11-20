@@ -5,8 +5,6 @@
  ;; If you edit it by hand, you could mess it up, so be careful.
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
- '(TeX-modes
-   '(tex-mode plain-tex-mode texinfo-mode latex-mode doctex-mode))
  '(custom-safe-themes
    '("ed2efc874021b54144b9ed9874e4d9c036090488aeabe19c9ac28576a162ec12"
 	 "2c7dc80264de0ba9409d4ebb3c7b31cf8e4982015066174c786f16a672db71b2"
