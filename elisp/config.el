@@ -44,7 +44,8 @@
   (history-length 25)                        ;; Set the length of the command history.
   (inhibit-startup-message t)                ;; Disable the startup message when Emacs launches.
   (initial-scratch-message "")               ;; Clear the initial message in the *scratch* buffer.
-  (ispell-dictionary "en_US")                ;; Set the default dictionary for spell checking.
+  (ispell-program-name "aspell")                ;; Set the default dictionary for spell checking.
+  (ispell-dictionary "american")                ;; Set the default dictionary for spell checking.
   ;; (pixel-scroll-precision-mode t)            ;; Enable precise pixel scrolling.
   ;; (pixel-scroll-precision-use-momentum nil)  ;; Disable momentum scrolling for pixel precision.
   (ring-bell-function 'ignore)               ;; Disable the audible bell.
@@ -59,6 +60,7 @@
   (sp-highlight-pair-overlay nil)            ;; Don't highlight insides matching parens
   (calendar-date-style 'european)            ;; The *only* right way of formatting dates
   (calendar-week-start-day 1)                ;; Who the hell thinks that weeks start on Sundays???
+  (compilation-max-output-line-length nil)   ;; Why would I want Emacs to collapse compilation messages?
   :hook
   (prog-mode . display-line-numbers-mode)
   (prog-mode . (lambda () (setq show-trailing-whitespace t)))
