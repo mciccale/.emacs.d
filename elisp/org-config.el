@@ -1,10 +1,16 @@
 ;;; org-config.el --- Org-mode configuration  -*- lexical-binding: t; -*-
 
+;; PhD related
 (defconst my/phd "~/clip/Papers/MarcoCiccale_PhD/")
 (defconst my/agenda (concat my/phd "agenda.org"))
+(defconst my/meetings (concat my/phd "meetings.org"))
 (defconst my/research (concat my/phd "research/research.org"))
 (defconst my/reading  (concat my/phd "research/reading.org"))
 (defconst my/ciao (concat my/phd "ciao/ciao.org"))
+
+;; Others
+(defconst my/org "~/org/")
+(defconst my/interests (concat my/org "interests.org"))
 
 ;; Org-mode
 (use-package org
@@ -14,7 +20,7 @@
   (("C-c c" . org-capture)
    ("C-c a" . org-agenda))
   :config
-  (setq org-agenda-files `(,my/agenda ,my/research ,my/ciao))
+  (setq org-agenda-files `(,my/agenda ,my/meetings ,my/research ,my/ciao))
   (setq org-return-follows-link t)
   (setq org-mime-export-options '(:with-toc nil))
   (setq org-capture-templates
@@ -22,7 +28,12 @@
            "* IDEA %^{Idea}\n:PROPERTIES:\n:CREATED: %U\n:END:\n%?"
            :empty-lines 1)
           ("p" "Paper to read" entry (file+headline ,my/reading "Papers")
-           "* TOREAD %^{Title}\n%^{URL}\n%?")))
+           "* TOREAD %^{Title}\nURL: %^{URL}\n%?")
+          ("i" "Interest (CS / music / movie / book)" entry (file ,my/interests)
+         "* %^{Category|COMPSCI|MUSIC|MOVIES|BOOK} %^{Title}\n:PROPERTIES:\n:CREATED: %U\n:END:\n%^{Description}\n%?"
+         :empty-lines 1)
+		  ("m" "Meeting item" entry (file+headline ,my/meetings "Next meeting")
+		   "* %?\n%a")))
  (setq org-agenda-custom-commands
         `(("R" "Research lines" todo "ACTIVE|WRITING|IDEA"
            ((org-agenda-files (list ,my/research))
