@@ -23,14 +23,6 @@
   :ensure t
   :straight t)
 
-(use-package citar
-  :ensure t
-  :straight t
-  :custom
-  (citar-bibliography
-   '("~/clip/bibtex/clip/clip.bib"
-	 "~/clip/bibtex/clip/general.bib")))
-
 ;; Allow for collors in the `*compilation*' buffer
 (with-eval-after-load 'compile
   (require 'ansi-color)
