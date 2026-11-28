@@ -51,6 +51,9 @@
   :custom
   (evil-collection-outline-bind-tab-p t)
   (evil-collection-want-find-usages-bindings t)
+  (evil-collection-binding-overrides
+   '((repl-submit  :state (normal insert))
+     (repl-newline :enabled nil)))
   :hook
   (evil-mode . evil-collection-init))
 
