@@ -36,6 +36,7 @@
  '(ciao-face-string ((t (:inherit font-lock-string-face))))
  '(ciao-face-type-assrt ((t (:inherit font-lock-keyword-face))))
  '(ciao-face-variable ((t (:inherit font-lock-variable-name-face))))
+ '(line-number ((t (:inherit (shadow default)))))
  '(variable-pitch ((t (:height 1.2 :family "TeX Gyre Pagella"))))
  '(variable-pitch-text ((t (:inherit variable-pitch)))))
 

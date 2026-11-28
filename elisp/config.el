@@ -104,11 +104,23 @@
   (setq treesit-font-lock-level 4)
   (setq system-time-locale "C")
   (setq trash-directory (concat (getenv "HOME") "/Trash/"))
-  (set-face-attribute 'default nil :family "JetBrainsMono NF" :height 110)
-  (when (eq system-type 'darwin)
-    (setq mac-command-modifier 'meta)
-    (setq mac-option-modifier 'none)
-    (set-face-attribute 'default nil :family "JetBrainsMono Nerd Font" :height 130 :weight 'light))
+  (if (eq system-type 'darwin)
+      (set-face-attribute 'default nil
+                          :family "JetBrainsMono Nerd Font"
+                          :height 130
+                          :weight 'light)
+    ;; (set-face-attribute 'default nil
+    ;;                     :font "FiraMono Nerd Font-12")
+    (set-face-attribute 'default nil
+                        :font "JetBrainsMono Nerd Font-11")
+    ;; (set-face-attribute 'default nil
+    ;;                     :font "SpaceMono Nerd Font-12")
+    (set-face-attribute 'fixed-pitch nil
+                        :family "Latin Modern Mono"
+                        :height 1.15)
+    (set-face-attribute 'variable-pitch nil
+                        :family "Fira Sans"
+                        :height 1.0))
   (setq custom-file (locate-user-emacs-file "custom-vars.el")) ;; Specify the custom file path.
   (load custom-file 'noerror 'nomessage)                       ;; Load the custom file quietly, ignoring errors.
   (set-display-table-slot standard-display-table 'vertical-border (make-glyph-code ?│)) ;; Vertical divisor (│).
@@ -186,6 +198,8 @@
 (use-package ef-themes
   :ensure t
   :straight t
+  :init
+  (setq ef-themes-mixed-fonts t) ; inherit `fixed-pitch' font
   :config
   (load-theme 'ef-dream :no-confirm))
 

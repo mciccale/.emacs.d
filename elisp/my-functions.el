@@ -62,6 +62,32 @@ otherwise."
   (execute-kbd-macro (kbd "<f11>"))
   (setq presentation-mode-active (not presentation-mode-active)))
 
+;; * Meetings
+(defun my/meeting-close ()
+  "Move the items under * Next meeting to a new dated heading in * Past meetings."
+  (interactive)
+  (with-current-buffer (find-file-noselect my/meetings)
+    (org-with-wide-buffer
+     (let ((next (org-find-exact-headline-in-buffer "Next meeting"))
+           (past (org-find-exact-headline-in-buffer "Past meetings"))
+           items)
+       (unless (and next past)
+         (user-error "Missing \"Next meeting\" or \"Past meetings\" heading"))
+       (goto-char next)
+       (when (org-goto-first-child)
+         (let ((beg (point))
+               (end (save-excursion (goto-char next) (org-end-of-subtree t t) (point))))
+           (setq items (buffer-substring beg end))
+           (delete-region beg end)))
+       (unless items (user-error "Nothing to file under \"Next meeting\""))
+       (goto-char past)
+       (org-end-of-subtree t t)
+       (unless (bolp) (insert "\n"))
+       (insert "** " (format-time-string "[%Y-%m-%d %a]") "\n"
+               ;; demote the items one level, under the dated heading
+               (replace-regexp-in-string "^\\(\\*+\\) " "*\\1 " items))
+       (save-buffer)))))
+
 ;; Provide ourselves
 (provide 'my-functions)
 
