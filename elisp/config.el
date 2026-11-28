@@ -105,10 +105,16 @@
   (setq system-time-locale "C")
   (setq trash-directory (concat (getenv "HOME") "/Trash/"))
   (if (eq system-type 'darwin)
-      (set-face-attribute 'default nil
-                          :family "JetBrainsMono Nerd Font"
-                          :height 130
-                          :weight 'light)
+	  (progn
+		(set-face-attribute 'default nil
+							:font "JetBrainsMono Nerd Font-13"
+							:weight 'light)
+		(set-face-attribute 'fixed-pitch nil
+							:family "LMMonoLt10"
+							:height 1.15)
+		(set-face-attribute 'variable-pitch nil
+							:family "LMSans8"
+							:height 1.15))
     ;; (set-face-attribute 'default nil
     ;;                     :font "FiraMono Nerd Font-12")
     (set-face-attribute 'default nil
@@ -200,6 +206,7 @@
   :straight t
   :init
   (setq ef-themes-mixed-fonts t) ; inherit `fixed-pitch' font
+  (setq modus-themes-mixed-fonts t) ; inherit `fixed-pitch' font
   :config
   (load-theme 'ef-dream :no-confirm))
 

@@ -37,6 +37,7 @@
  '(ciao-face-type-assrt ((t (:inherit font-lock-keyword-face))))
  '(ciao-face-variable ((t (:inherit font-lock-variable-name-face))))
  '(line-number ((t (:inherit (shadow default)))))
+ '(line-number-current-line ((t (:inherit (bold default) :foreground "#deb07a"))))
  '(variable-pitch ((t (:height 1.2 :family "TeX Gyre Pagella"))))
  '(variable-pitch-text ((t (:inherit variable-pitch)))))
 
