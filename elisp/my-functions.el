@@ -81,7 +81,8 @@ otherwise."
            (delete-region beg end)))
        (unless items (user-error "Nothing to file under \"Next meeting\""))
        (goto-char past)
-       (org-end-of-subtree t t)
+       (unless (org-goto-first-child)
+         (org-end-of-subtree t t))
        (unless (bolp) (insert "\n"))
        (insert "** " (format-time-string "[%Y-%m-%d %a]") "\n"
                ;; demote the items one level, under the dated heading
