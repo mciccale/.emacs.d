@@ -197,9 +197,7 @@
 (require 'evil-config)
 (require 'misc-packages-config)
 (require 'ui-config)
-
-(unless (eq system-type 'darwin)
-  (require 'mail-config))
+(require 'mail-config)
 
 (use-package ef-themes
   :ensure t
